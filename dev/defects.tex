@@ -1,0 +1,13 @@
+% dev sheet: every defect kind close up, in two orientations. Build from the silicium folder:
+%   lualatex -output-directory=build dev/defects.tex
+\documentclass{article}
+\usepackage[a4paper,margin=1cm]{geometry}
+\usepackage{pgfcore}% ExtGState resources for opacity and multiply
+\pagestyle{empty}
+\begin{document}
+\setlength{\unitlength}{1cm}
+\noindent\begin{picture}(19,27)
+\put(0,0){\directlua{dsheet = dofile("dev/defects.lua"); dsheet.draw()}}
+\directlua{dsheet.labels()}
+\end{picture}
+\end{document}

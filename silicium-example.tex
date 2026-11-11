@@ -1,0 +1,186 @@
+% !TEX program = lualatex
+% silicium-example.tex -- an example document for the silicium package.
+% Build with LuaLaTeX (the crystal is drawn by Lua at shipout); pdfLaTeX will not work:
+%   lualatex silicium-example.tex      (or latexmk, which .latexmkrc points at LuaLaTeX)
+\documentclass[11pt,twoside]{article}
+\usepackage[a4paper,inner=2.5cm,outer=6.2cm,top=2.6cm,bottom=3cm]{geometry}
+\usepackage{lmodern}
+\usepackage{silicium}
+\usepackage[hidelinks]{hyperref}
+\siliciumseed{7}% any whole number: the same seed gives the same crystal
+
+\newcommand\pkg[1]{\textsf{#1}}
+\newcommand\cs[1]{\texttt{\textbackslash#1}}
+
+\title{\pkg{silicium}: a silicon crystal in the margins}
+\author{An example document}
+\date{}
+
+\begin{document}
+\maketitle
+
+\section{What this is}
+
+\pkg{silicium} is a LuaLaTeX package that paints a procedurally generated silicon
+crystal, in ball-and-stick form and in watercolour, into the margins of a document. The
+crystal is diamond-cubic silicon seen in a slightly tilted perspective; it fills the wide
+side margin and a band along the foot of each page, dissolves softly toward the text, and
+on a page whose text ends early it rises into the empty space below. Scattered through it
+are colour centres: light-emitting point defects in silicon.
+
+Nothing in the margin is an image. Every atom and bond is computed in Lua when the page is
+shipped out and written as PDF path operators: a sphere is a stack of weak, multiplied
+glazes, granulation and a few curved brush strokes, with the light lifted out as bare
+paper and the paint pooling darker along its shadowed edge. The look, and the drawing core
+that makes it, come from Kevin Raymond's \pkg{florilegium} package, whose procedurally grown
+botanical margins this package follows closely; see the credits at the end.\footnote{A
+footnote on a full page sits at the foot of the text block, and the crystal keeps clear of
+it, as it does of the last line of text.}
+
+\section{Using it}
+
+Load the package in the preamble and compile with LuaLaTeX:
+
+\begin{verbatim}
+\documentclass[twoside]{article}
+\usepackage[a4paper,inner=2.5cm,outer=6.2cm]{geometry}
+\usepackage{silicium}
+\siliciumseed{7}  % optional: another seed, another crystal
+\end{verbatim}
+
+The crystal grows in whichever side margin is wider, so a two-sided document gets it on
+the outer side of every page. A wide outer margin of five to six centimetres suits it best.
+The option \texttt{nomargin} loads the package without drawing anything, which is useful
+for a quick draft.
+
+A few options change the crystal, given when loading the package or later with
+\cs{siliciumset}:
+
+\begin{verbatim}
+\usepackage[depth=6, fade=0.5, roughness=2,
+            concentration=1.5, centres={T,G}]{silicium}
+\siliciumset{concentration=0}  % no defects from here on
+\end{verbatim}
+
+\noindent\texttt{depth} is the number of atomic planes in the slab (at least two, four
+by default); \texttt{fade} the strength of the wash toward the text (\texttt{0} for none);
+\texttt{roughness} how ragged the edge is (\texttt{0} for a smooth curve);
+\texttt{concentration} the number of defects relative to the default (\texttt{0} for
+none); and \texttt{centres} a list of the defects to draw, from \texttt{Cs}, \texttt{T},
+\texttt{G}, \texttt{C} and \texttt{I}. A sixth centre, \texttt{HCCH} (a T centre with a
+hydrogen on each carbon), is drawn only when listed, its form chosen with
+\texttt{hcch=iso}, \texttt{trans} or \texttt{both}.
+
+Each page turns the camera a little differently and shifts the crystal,
+so pages vary while reading as the same crystal throughout; the same seed always gives the
+same pages.
+
+\section{The crystal}
+
+The lattice is diamond-cubic silicon with $a = 5.431$\,\AA{} and a Si--Si bond of
+2.352\,\AA, drawn at 0.6\,cm per \AA{}ngstr\"om. The camera looks along $[1\bar{1}0]$ with
+$[001]$ up the page, turned by about fourteen degrees sideways and eleven downward so the
+rows of atoms do not hide exactly behind one another, from far enough away that the
+perspective is only a hint. The visible slab is four $(2\bar{2}0)$ atomic planes thick,
+painted from the back to the front, with a further cubic cell behind it in the faintest
+wash so that the crystal reads as deep. Each half of a bond is painted just before its own
+atom, so the atoms cover the roots of their bonds while the bonds still pass in front of
+anything farther away.
+
+Toward the text the crystal dissolves. Atoms drop out along a ragged, broken edge, those
+that remain are washed toward the paper, and no bond is ever drawn with only one end.
+Below the text the band fills the bottom margin, leaving the page number a clear patch of
+its own. On a short page, such as the one before the credits, the crystal rises
+under the text to between forty and seventy percent of the free height, its top edge
+broken into towers and bays far more jagged than the sides of the margin.
+
+\section{The defects}
+
+The defects are idealized: they follow the structures described in the literature, with
+round bond lengths and only the nearest neighbours moved, rather than relaxed
+coordinates. Each one is written once around a lattice site and turned into place by one
+of the 24 symmetry operations of the site, so every equivalent orientation can occur; of
+those, the ones that show the defect clearly from the camera are preferred. Defects sit
+only in the front planes of the slab, in full colour, at least 2.5\,cm apart, about one
+per seventy atoms. The selection of centres follows \cite{snedker2026}. Carbon is drawn
+dark, oxygen a pale cyan, hydrogen pale, and silicon a weak orange.
+
+\begin{center}\small
+\begin{tabular}{lll}
+\hline
+centre & structure & ZPL \\
+\hline
+C$_\mathrm{s}$ & lone substitutional carbon & --- \\
+T & (C--C)$_\mathrm{Si}$--H, carbon pair on one site & 1326\,nm \\
+G (B form) & C$_\mathrm{s}$--Si$_\mathrm{i}$--C$_\mathrm{s}$ & 1278\,nm \\
+C & C$_\mathrm{i}$--O$_\mathrm{i}$, a Si--C--Si--O ring & 1570\,nm \\
+I & T centre with a nearby O$_\mathrm{i}$ & 1284\,nm \\
+\hline
+\end{tabular}
+\end{center}
+
+\paragraph{C$_\mathrm{s}$.} A carbon atom takes the place of a silicon atom, and its four
+neighbours are drawn in to a Si--C bond of about 1.95\,\AA.
+
+\paragraph{The T centre.} Two carbon atoms share a single lattice site, split along a
+$\langle 001\rangle$ direction about 1.38\,\AA{} apart, each bonded to two of the four
+silicon neighbours. A hydrogen atom sits on one of the carbons, perpendicular to the plane
+of that carbon's two silicon neighbours; the other carbon keeps only three bonds, and its
+unpaired electron carries the centre's spin \cite{safonov1996,bergeron2020}.
+
+\paragraph{The G centre.} Of the carbon-pair configurations \cite{song1990,deak2023}, the
+margin draws the optically active B form: two substitutional carbon atoms with a buckled,
+bond-centred silicon interstitial between them \cite{beaufils2018}.
+
+\paragraph{The C centre.} Two neighbouring silicon atoms lose their bond; a carbon and an
+oxygen both bridge them, closing a four-membered Si--C--Si--O ring, and each also bonds one
+further silicon of the lattice \cite{magnea1984}. The ring lies in a $\{110\}$ plane and
+is shown face on wherever possible.
+
+\paragraph{The I centre.} A T centre with an interstitial oxygen in the Si--Si bond next
+to it, bent off the bond's axis \cite{gower1997}.
+
+\medskip\noindent The W centre, a cluster of three silicon self-interstitials
+\cite{baron2022}, is left out for now: in a crystal of silicon drawn in one colour it is
+very hard to see.\footnote{On a short page such as this one, \LaTeX{} still sets a
+footnote at the foot of the text block, well below the last line; the crystal fills the
+space between and leaves the footnote a clear patch of its own, as it does the page
+number.}
+
+\clearpage
+\section{Credits}
+
+\pkg{silicium} would not exist without \pkg{florilegium} by Kevin Raymond
+(\url{https://github.com/kevinraymond/florilegium}), a LuaLaTeX package of procedurally
+grown, watercoloured botanical margins, released under the MIT License. Its drawing core,
+\texttt{florilegium-ink.lua}, is the heart of \texttt{silicium-ink.lua}: the seeded random
+generator, the one-dimensional noise, the OKLCH tone ramps, the path builders, the
+multiplied glazes and the way all of it is written straight into the PDF. The watercolour
+sphere is painted with \pkg{florilegium}'s petal recipe; the way the margin is measured
+from \TeX's page dimensions, placed on the outer side of a two-sided document and drawn
+at shipout follows \pkg{florilegium}'s; and so does the idea of reading the text's end to
+fill a short page. Our thanks to Kevin Raymond and to everyone who has contributed to
+\pkg{florilegium}, whose careful, generous documentation made it possible to learn from.
+
+Through \pkg{florilegium}, \pkg{silicium} also relies on Bj\"orn Ottosson's Oklab colour
+space and on Tommy Ettinger's mulberry32 generator, both in the public domain.
+
+\begin{thebibliography}{9}\small
+\bibitem{safonov1996} A.\,N. Safonov, E.\,C. Lightowlers, G. Davies, P. Leary,
+  R. Jones and S. \"Oberg, Phys.\ Rev.\ Lett.\ \textbf{77}, 4812 (1996).
+\bibitem{bergeron2020} L. Bergeron et al., PRX Quantum \textbf{1}, 020301 (2020).
+\bibitem{song1990} L.\,W. Song, X.\,D. Zhan, B.\,W. Benson and G.\,D. Watkins,
+  Phys.\ Rev.\ B \textbf{42}, 5765 (1990).
+\bibitem{deak2023} P. De\'ak, P. Udvarhelyi, G. Thiering and A. Gali,
+  Nat.\ Commun.\ \textbf{14}, 361 (2023).
+\bibitem{beaufils2018} C. Beaufils et al., Phys.\ Rev.\ B \textbf{97}, 035303 (2018).
+\bibitem{magnea1984} N. Magnea, A. Lazrak and J.\,L. Pautrat,
+  Appl.\ Phys.\ Lett.\ \textbf{45}, 60 (1984).
+\bibitem{gower1997} J. Gower et al., Mater.\ Sci.\ Forum \textbf{258}, 289 (1997).
+\bibitem{baron2022} Y. Baron et al., ACS Photonics \textbf{9}, 2337 (2022).
+\bibitem{snedker2026} A.\,J. Snedker-Nielsen et al., Adv.\ Optical Mater.\
+  \textbf{14}, e71387 (2026), on colour-centre formation in silicon-on-insulator, from
+  which the selection of centres is taken.
+\end{thebibliography}
+
+\end{document}

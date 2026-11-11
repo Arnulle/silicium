@@ -1,0 +1,13 @@
+% dev sheet: blocks of the crystal through the camera (perspective, parallel, turned). Build from the silicium folder:
+%   lualatex -output-directory=build dev/block.tex
+\documentclass{article}
+\usepackage[a4paper,margin=1cm]{geometry}
+\usepackage{pgfcore}% ExtGState resources for opacity and multiply
+\pagestyle{empty}
+\begin{document}
+\setlength{\unitlength}{1cm}
+\noindent\begin{picture}(19,27)
+\put(0,0){\directlua{block = dofile("dev/block.lua"); block.draw()}}
+\directlua{block.labels()}
+\end{picture}
+\end{document}

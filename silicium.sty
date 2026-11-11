@@ -1,0 +1,55 @@
+%% silicium.sty -- a procedural silicon crystal, painted in watercolour, in the margins.
+%% Copyright (c) 2026 Arnulf J. Snedker-Nielsen. MIT License.
+%% Built on florilegium by Kevin Raymond (MIT, https://github.com/kevinraymond/florilegium):
+%% its drawing core (silicium-ink.lua), its watercolour technique, and its way of
+%% measuring the page and drawing the margin at shipout. With thanks to Kevin Raymond
+%% and the florilegium contributors. See README.md and LICENSE.
+\NeedsTeXFormat{LaTeX2e}[2020-10-01]
+\ProvidesPackage{silicium}[2026/11/11 v0.1.0 procedural silicon lattice margin, Lua-drawn]
+\ifdefined\directlua\else
+  \PackageError{silicium}{silicium needs LuaLaTeX}{Compile with lualatex.}\endinput\fi
+\RequirePackage{pgfcore}% ExtGState resources (opacity, multiply)
+\RequirePackage{eso-pic}
+
+\directlua{silicium = require("silicium")}
+
+%% options, as key=value, in \usepackage[...]{silicium} or later with \siliciumset{...}:
+%%   depth=4           atomic planes in the slab (at least 2)
+%%   fade=1            strength of the wash toward the text: 0 none, larger wider
+%%   roughness=1       roughness of the ragged edge: 0 a smooth curve
+%%   concentration=1   defect concentration, times the default (0: no defects)
+%%   centres={Cs,T,G,C,I}  which centres to draw (also: all, none); centers= too; HCCH
+%%                     (a T centre with an H on each carbon) is drawn only when listed
+%%   hcch=both         HCCH's form: iso, trans or both (each one drawn at random)
+%%   nomargin          draw nothing (a quick draft)
+\newif\ifsilicium@margin \silicium@margintrue
+\ExplSyntaxOn
+\cs_new_protected:Npn \silicium@unknown
+  { \PackageWarning{silicium}{Unknown~option~`\l_keys_key_str'~ignored} }
+\ExplSyntaxOff
+\def\silicium@opt#1#2{\directlua{silicium.option("#1", "\luaescapestring{\detokenize{#2}}")}}
+\DeclareKeys[silicium]{
+  depth.code         = \silicium@opt{depth}{#1},
+  fade.code          = \silicium@opt{fade}{#1},
+  roughness.code     = \silicium@opt{roughness}{#1},
+  concentration.code = \silicium@opt{concentration}{#1},
+  centres.code       = \silicium@opt{centres}{#1},
+  centers.code       = \silicium@opt{centres}{#1},
+  hcch.code          = \silicium@opt{hcch}{#1},
+  nomargin.code      = \silicium@marginfalse,
+  unknown.code       = \silicium@unknown
+}
+\ProcessKeyOptions[silicium]
+\NewDocumentCommand\siliciumset{m}{\SetKeys[silicium]{#1}}
+
+%% the document's seed: \siliciumseed{7}
+\newcommand\siliciumseed[1]{\directlua{silicium.docseed = math.floor(tonumber("\luaescapestring{#1}") or 1)}}
+
+\newcommand\silicium@margin{%
+  \directlua{silicium.twoside = \if@twoside true\else false\fi;
+    silicium.margin(\number\ReadonlyShipoutCounter, \number\ShipoutBox)}}
+
+\ifsilicium@margin
+  \AddToShipoutPictureBG{\AtPageLowerLeft{\put(-\hoffset,\voffset){\silicium@margin}}}
+\fi
+\endinput

@@ -1,0 +1,13 @@
+% dev sheet: atoms of every element at several sizes and depths, bonds, two clusters. Build from the silicium folder:
+%   lualatex -output-directory=build dev/sheet.tex
+\documentclass{article}
+\usepackage[a4paper,margin=1cm]{geometry}
+\usepackage{pgfcore}% ExtGState resources for opacity and multiply
+\pagestyle{empty}
+\begin{document}
+\setlength{\unitlength}{1cm}
+\noindent\begin{picture}(19,27)
+\put(0,0){\directlua{sheet = dofile("dev/sheet.lua"); sheet.draw()}}
+\directlua{sheet.labels()}
+\end{picture}
+\end{document}
