@@ -54,9 +54,33 @@ for the pages that follow) with `\siliciumset{...}`:
 | `concentration` | `1` | defect concentration, times the default (about one per seventy atoms); `0` no defects |
 | `centres` | all | which centres to draw: a list of `Cs`, `T`, `G`, `C`, `I`, `HCCH` (e.g. `centres={T,G}`), or `all` (all six, the default), or `none`; `centers` works too |
 | `hcch` | `both` | the HCCH centre's form: `iso` (alias `cis`), `trans`, or `both` (each one at random) |
+| `spread` | off | two-sided documents: one crystal per spread, across the spine (see below) |
 | `nomargin` | — | draw nothing (quick drafts) |
 
 Bad values are reported as warnings in the log and the default is kept.
+
+### Across the spine
+
+For a bound book, `spread` paints each spread (an even page on the left, the odd page
+after it on the right) as one crystal. It fills the two inner margins and runs over the
+spine, so the two halves join when the book lies open. A band runs out from the spine
+under each page's text, and on a short page the crystal rises into the empty space as
+usual. Give the document wide inner margins:
+
+```latex
+\documentclass[twoside]{book}
+\usepackage[a4paper,inner=6.2cm,outer=2.5cm]{geometry}
+\usepackage[spread]{silicium}
+```
+
+![Pages 2 and 3 of the example with spread and the margins swapped](gallery/spread.png)
+
+A page is shipped out before the page facing it is set, so each page writes where its text
+ends to the `.aux` file, and its partner reads that back on the next run. As with
+cross-references, the crystal joins across the spine once a second run has been made. If
+a page changes, LaTeX warns "rerun to get the crystal joined across the spine", and latexmk
+reruns on its own. Defects keep a centimetre clear of the spine so the binding doesn't swallow
+them. In a one-sided document `spread` is ignored, with a warning.
 
 `silicium-example.tex` is a four-page example that describes the package, the crystal and
 the defects; build it with `lualatex silicium-example.tex`.

@@ -50,6 +50,25 @@ default pages' defects changed on 2026-12-18), `defects.resolve` maps HCCH to a 
 only when HCCH is picked).
 The dev sheet (`dev/defects.tex`) shows both forms.
 
+**Spreads (2026-12-18, the user: the gutter column):** option `spread` (`M.SPREAD`, twoside
+only; one-sided warns and draws per page). Spread `sp = pageno // 2` (even page left), seed
+`docseed*7919 + 2 sp + 100003`; both pages build the whole spread's crystal in spread x
+(left page 0..pw, right pw..2pw, spine at pw, camera looking at the spine, yaw sign by
+spread parity) and each paints its half (`window` = page ± 1.8 cm, transform shifted by
+`-ox`). `silicium.lua` is now `regions` (one page's rectangles, `ox` offset; left page
+`left=false`, so the crystal is on the inner side), `jagged`, `crystal` (warp, camera,
+lattice, dissolve, pepper, paint) and `single` / `spread`; default pages are **byte-identical**
+to before (checked with SOURCE_DATE_EPOCH + FORCE_SOURCE_DATE, md5 of the PDF). The
+partner's text end and islands come from the previous run: `\silicium@record` (from
+`tex.sprint` at shipout) writes `\silicium@page{shipout n}{tb}{islands}` to the .aux,
+`M.remember` reads it, `M.check` (hook enddocument/afterlastpage) warns "rerun" when a
+record changed; no record = a full page (page 1's phantom partner, a last even page).
+Records are rounded (%.3f) and both pages use the rounded values, so the halves match.
+Short-page jagged tops weigh in on their own page, fading out 2 cm past the spine.
+`M.pepper` takes `g.spine` (hosts `M.SPINE` 1 cm, atoms 0.4 cm clear) and `g.pages` (cap x2).
+Test: `scratch/spread.tex` = the example with `[spread]` and inner/outer swapped;
+`gallery/spread.png` = its pages 2-3 at 60 dpi, joined.
+
 **Jagged top on short pages (2026-11-11, the user):** the crystal's top edge under the
 text is far more jagged than the sides: `top(x, y)` adds `M.SPILLJAG` 3.5 x (0.5 t1(0.45x) +
 0.32 t2(1.9x + 0.4y) + 0.2 t3(5.5x + 1.5y)) to the warp, weighted by dy/(dx+dy) from the

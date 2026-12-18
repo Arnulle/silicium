@@ -21,6 +21,9 @@
 %%   centres={Cs,T,G,C,I,HCCH}  which centres to draw (also: all, none); centers= too;
 %%                     HCCH is a T centre with an H on each carbon
 %%   hcch=both         HCCH's form: iso, trans or both (each one drawn at random)
+%%   spread            two-sided documents: one crystal per spread (even page left, odd
+%%                     right) in the inner margins, running across the spine; needs one
+%%                     more run when a page's text end changes (the .aux carries it)
 %%   nomargin          draw nothing (a quick draft)
 \newif\ifsilicium@margin \silicium@margintrue
 \ExplSyntaxOn
@@ -36,6 +39,7 @@
   centres.code       = \silicium@opt{centres}{#1},
   centers.code       = \silicium@opt{centres}{#1},
   hcch.code          = \silicium@opt{hcch}{#1},
+  spread.code        = \silicium@opt{spread}{#1},
   nomargin.code      = \silicium@marginfalse,
   unknown.code       = \silicium@unknown
 }
@@ -44,6 +48,14 @@
 
 %% the document's seed: \siliciumseed{7}
 \newcommand\siliciumseed[1]{\directlua{silicium.docseed = math.floor(tonumber("\luaescapestring{#1}") or 1)}}
+
+%% spread: each page's text end and footnotes, written to the .aux at shipout and read
+%% back on the next run, so a page can join its partner's crystal at the spine
+\def\silicium@record#1#2#3{\write\@auxout{\string\silicium@page{#1}{#2}{#3}}}
+\def\silicium@page#1#2#3{\directlua{silicium.remember(#1, "#2", "#3")}}
+\AtBeginDocument{\if@filesw
+  \immediate\write\@auxout{\string\providecommand\string\silicium@page[3]{}}\fi}
+\AddToHook{enddocument/afterlastpage}{\directlua{silicium.check()}}
 
 \newcommand\silicium@margin{%
   \directlua{silicium.twoside = \if@twoside true\else false\fi;
