@@ -281,7 +281,7 @@ M.KINDS.HCCH_iso = hcch(1)
 M.KINDS.HCCH_trans = hcch(-1)
 
 -- W (I_3, three self-interstitials): on hold (the user, 2026-11-11: too hard to see here)
-M.ORDER = { "Cs", "T", "G", "C", "I" }                  -- drawn by default
+M.ORDER = { "Cs", "T", "G", "C", "I", "HCCH" }          -- drawn by default
 M.NAMES = { "Cs", "T", "G", "C", "I", "HCCH" }          -- every name a user may ask for
 M.WEIGHTS = { Cs = 4, T = 4, G = 3, C = 3, I = 2, HCCH = 3 }
 -- a user's name to the kind drawn: HCCH is iso or trans by the option hcch (iso, trans, both)

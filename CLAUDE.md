@@ -40,13 +40,14 @@ dissolve 1.3/0.9 like the page number), so the crystal fills the gap and wraps r
 On a full page a footnote is part of the one block, as before. The example has a footnote
 on page 1 (full) and page 3 (short); the log line says "N footnote block(s) wrapped".
 
-**HCCH (2026-11-11, the user):** opt-in centre (`centres={...,HCCH}`), a T centre with one H
+**HCCH (2026-11-11, the user; in the default set since 2026-12-18, the user):** a T centre with one H
 on each carbon, each H perpendicular to its own carbon's Si-C-Si plane (the user chose
 this over coplanar cis/trans): Ca's H along (1,-1,0), Cb's along s(1,1,0), 90 degrees apart
 down the C-C axis; iso s = +1 (dihedral +90), trans s = -1. Kinds `HCCH_iso`/`HCCH_trans`;
-`defects.NAMES` lists the user-facing names (ORDER the default five), `defects.resolve`
-maps HCCH to a form by `defects.HCCHFORM` (option `hcch=iso|cis|trans|both`; both draws
-from the defects' stream only when HCCH is picked, so the default pages are unchanged).
+`defects.NAMES` lists the user-facing names (ORDER the default set, now all six, so the
+default pages' defects changed on 2026-12-18), `defects.resolve` maps HCCH to a form by
+`defects.HCCHFORM` (option `hcch=iso|cis|trans|both`; both draws from the defects' stream
+only when HCCH is picked).
 The dev sheet (`dev/defects.tex`) shows both forms.
 
 **Jagged top on short pages (2026-11-11, the user):** the crystal's top edge under the

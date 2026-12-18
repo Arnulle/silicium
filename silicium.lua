@@ -201,7 +201,7 @@ end
 
 function M.pepper(L, cam, seed, g, base, fade, deep)
   local rng = ink.rng(seed * 7919 + 503)
-  -- the kinds the user wants, in the fixed order (by default defects.ORDER: HCCH only on request)
+  -- the kinds the user wants, in the fixed order (by default defects.ORDER, all six)
   local kinds = {}
   for _, k in ipairs(M.CENTRES and defects.NAMES or defects.ORDER) do
     if not M.CENTRES or M.CENTRES[k] then kinds[#kinds + 1] = k end

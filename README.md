@@ -52,7 +52,7 @@ for the pages that follow) with `\siliciumset{...}`:
 | `fade` | `1` | strength of the wash toward the text: `0` none (full colour up to the ragged edge), larger values a wider, paler wash |
 | `roughness` | `1` | roughness of the ragged dropout edge: `0` a smooth curve, `2`–`3` very broken |
 | `concentration` | `1` | defect concentration, times the default (about one per seventy atoms); `0` no defects |
-| `centres` | all | which centres to draw: a list of `Cs`, `T`, `G`, `C`, `I`, `HCCH` (e.g. `centres={T,G}`), or `all` (the five standard ones), or `none`; `centers` works too. `HCCH` is drawn only when listed |
+| `centres` | all | which centres to draw: a list of `Cs`, `T`, `G`, `C`, `I`, `HCCH` (e.g. `centres={T,G}`), or `all` (all six, the default), or `none`; `centers` works too |
 | `hcch` | `both` | the HCCH centre's form: `iso` (alias `cis`), `trans`, or `both` (each one at random) |
 | `nomargin` | — | draw nothing (quick drafts) |
 
@@ -89,7 +89,7 @@ Requirements: LuaLaTeX (TeX Live 2023 or later), `pgfcore` (pgf) and `eso-pic`.
 | G (B form) | C<sub>s</sub>–Si<sub>i</sub>–C<sub>s</sub>: two carbons bridged by a buckled Si interstitial | 1278 nm |
 | C | C<sub>i</sub>–O<sub>i</sub>: a four-membered Si–C–Si–O ring, C and O each bonded to one more Si | 1570 nm |
 | I | a T centre with an interstitial O in a nearby Si–Si bond | 1284 nm |
-| HCCH (opt-in) | a T centre with an H on each carbon, each perpendicular to its own carbon's Si–C–Si plane; iso and trans are the two mirror-image twists (H–C–C–H dihedral +90° / −90°) | — |
+| HCCH | a T centre with an H on each carbon, each perpendicular to its own carbon's Si–C–Si plane; iso and trans are the two mirror-image twists (H–C–C–H dihedral +90° / −90°) | — |
 
 The geometry is idealized (round bond lengths, nearest neighbours moved), following the
 structures in the literature. Each defect is written once around a lattice site and turned
