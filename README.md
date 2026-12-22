@@ -48,6 +48,7 @@ for the pages that follow) with `\siliciumset{...}`:
 
 | option | default | what it does |
 |---|---|---|
+| `scale` | `1` | size of the balls and sticks on the page, times the default (0.6 cm per Å): `0.6` a finer lattice, `1.5` a coarser one. Defects stay one per seventy atoms, so smaller atoms bring more of them |
 | `depth` | `4` | atomic planes in the slab; at least 2 (one more cubic cell is always drawn faintly behind it) |
 | `fade` | `1` | strength of the wash toward the text: `0` none (full colour up to the ragged edge), larger values a wider, paler wash |
 | `roughness` | `1` | roughness of the ragged dropout edge: `0` a smooth curve, `2`–`3` very broken |
@@ -119,8 +120,10 @@ The geometry is idealized (round bond lengths, nearest neighbours moved), follow
 structures in the literature. Each defect is written once around a lattice site and turned
 by one of the site's 24 symmetry operations, so every equivalent orientation can occur;
 orientations that show it clearly from the camera are preferred. Defects sit in the front
-planes, in full colour, about one per seventy atoms. The W centre (three self-interstitials)
-is left out for now: it is very hard to see in a one-colour silicon lattice.
+planes, about one per seventy atoms, in full colour where there is room; at a high
+`concentration` they spread into the wash too, as pale as the atoms round them. The W
+centre (three self-interstitials) is left out for now: it is very hard to see in a
+one-colour silicon lattice.
 
 The selection of centres follows A. J. Snedker-Nielsen et al., *Adv. Optical Mater.* **14**,
 e71387 (2026). Structures: Safonov et al., PRL 77, 4812 (1996) and Bergeron et al., PRX

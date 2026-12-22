@@ -50,6 +50,20 @@ default pages' defects changed on 2026-12-18), `defects.resolve` maps HCCH to a 
 only when HCCH is picked).
 The dev sheet (`dev/defects.tex`) shows both forms.
 
+**Defect placement (2026-12-18, the user, after concentration=10 at scale=0.2 put every
+defect in one strip):** the host's paper-edge clearance `M.EDGE` and its atoms' 0.5 cm
+(`inside`) are times `M.SIZE` (the spine's `M.SPINE`/0.4 are not: the binding hides a fixed
+width); the wash fallback steps on past 0.65 to 0.45, 0.25, 0 `WASH` (the crystal's ragged
+edge), so a high concentration spreads through the wash, each defect as pale as its host.
+At the default concentration only page 1 of the example changed (one HCCH moved, still in colour).
+
+**Scale (2026-12-18, the user):** option `scale` -> `M.SIZE` (min 0.2), the camera's cm/Å is
+`M.SCALE * M.SIZE`. Scaled with it, being an atom's or a bond's length on the page: the
+crystal box's pad past the paper (0.4 cm), the spread's paint window (1.8 cm), the
+defects' spacing `M.APART`; the per-page cap grows by max(1, 1/SIZE^2) so a fine lattice
+keeps one defect per `PERDEFECT` atoms. Page geometry (dissolve widths, `EDGE`, `SPINE`) stays in
+cm. scale=1 output identical (all factors exactly 1).
+
 **Spreads (2026-12-18, the user: the gutter column):** option `spread` (`M.SPREAD`, twoside
 only; one-sided warns and draws per page). Spread `sp = pageno // 2` (even page left), seed
 `docseed*7919 + 2 sp + 100003`; both pages build the whole spread's crystal in spread x

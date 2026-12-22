@@ -23,6 +23,7 @@ M.twoside = false             -- \if@twoside, set at each shipout
 
 -- the composition's knobs
 M.SCALE = 0.60                -- cm per Å (the user, 2026-11-11: 0.3 first, then atoms twice the size)
+M.SIZE = 1                    -- option scale: the crystal's size on the page, times M.SCALE
 M.PLANES = 4                  -- the slab, in (2-20) atomic planes, 1.92 Å apart (the user,
                               -- 2026-11-11: 2 cubic cells at first, 5 or 6 planes by where the
                               -- slab fell, then 0.75 of that density; a count of planes is the
@@ -132,7 +133,8 @@ end
 -- adds take their host's fade. Returns the kinds placed, in order.
 M.APART = 2.5
 M.PERDEFECT = 70
-M.EDGE = 1.5                  -- cm a defect's host keeps from the paper's edge; its own atoms keep 0.5 (inside)
+M.EDGE = 1.5                  -- cm a defect's host keeps from the paper's edge; its own atoms keep 0.5
+                              -- (inside); both times the option scale, as the defect is that much smaller
 -- ---------------------------------------------------------------- user options
 -- set from the package options or \siliciumset (silicium.sty): each takes the value as text
 M.FADE = 1                    -- strength of the edge wash: 0 none, 1 the default, more wider
@@ -141,7 +143,8 @@ M.CONC = 1                    -- defect concentration, times the default (one pe
 M.CENTRES = nil               -- the defect kinds to draw, a set; nil: all of defects.ORDER
 M.MINPLANES = 2               -- the slab's least depth: defects stand on the second plane
 M.SPREAD = false              -- one crystal per two-page spread, across the spine (option spread)
-M.SPINE = 1.0                 -- cm a defect's host keeps from the spine; its atoms keep 0.4
+M.SPINE = 1.0                 -- cm a defect's host keeps from the spine; its atoms keep 0.4 (not scaled:
+                              -- the binding hides the same width of paper whatever the atoms' size)
 
 local function warn(msg)
   if luatexbase and luatexbase.module_warning then luatexbase.module_warning("silicium", msg)
@@ -191,6 +194,8 @@ function M.option(key, text)
     else
       M.CENTRES = nil
     end
+  elseif key == "scale" then                           -- the balls and sticks' size, times the default
+    M.SIZE = number(0.2, M.SIZE)
   elseif key == "spread" then                          -- one crystal across each spread's spine
     local v = text:lower()
     if v == "" or v == "true" then M.SPREAD = true elseif v == "false" then M.SPREAD = false
@@ -213,17 +218,20 @@ function M.pepper(L, cam, seed, g, base, fade, deep)
     if not M.CENTRES or M.CENTRES[k] then kinds[#kinds + 1] = k end
   end
   if #kinds == 0 or M.CONC <= 0 then return {} end
-  local apart = M.APART / math.sqrt(math.max(1, M.CONC))   -- denser: closer together
+  local apart = M.APART * M.SIZE / math.sqrt(math.max(1, M.CONC))   -- denser: closer together
   local front = M.BACKFADE / math.max(3, M.PLANES - 1) + 1e-9
   local cands, total = {}, 0
   -- hosts stand past the default wash (deep[n]: the atom's room, in dissolve widths); where
-  -- that strip holds too few, the step inward to paler atoms below gives the page some
+  -- that strip holds too few, the steps inward to paler atoms below give the page some, down
+  -- to the crystal's ragged edge (the user, 2026-12-18: at a high concentration the defects
+  -- spread through the wash too, as pale as their hosts, instead of crowding one strip)
+  local edge, rim = M.EDGE * M.SIZE, 0.5 * M.SIZE
   local function gather(depthmin)
     cands = {}
     for n, a in ipairs(L.atoms) do
       if not a.gone and a.i and (base[n] or 1) <= front and deep[n] >= depthmin and #lattice.neighbors(L, n) == 4 then
         local sx, sy = cam.project(a.x, a.y, a.z)
-        if sx > M.EDGE and sx < g.pw - M.EDGE and sy > M.EDGE and sy < g.ph - M.EDGE
+        if sx > edge and sx < g.pw - edge and sy > edge and sy < g.ph - edge
           and (not g.spine or math.abs(sx - g.spine) > M.SPINE) then
           cands[#cands + 1] = { n = n, x = sx, y = sy }
         end
@@ -238,9 +246,10 @@ function M.pepper(L, cam, seed, g, base, fade, deep)
       if (base[n] or 1) <= M.BACKFADE + 1e-9 and k <= 3 + 1e-6 then total = total + 4 / math.min(4, M.PLANES) end
     end
   end
-  local cap = math.ceil(6 * math.max(1, M.CONC)) * (g.pages or 1)
+  -- smaller atoms (scale below 1): more of them on a page, so room for more defects
+  local cap = math.ceil(6 * math.max(1, M.CONC) * math.max(1, 1 / M.SIZE ^ 2)) * (g.pages or 1)
   local want = math.max(1, math.min(cap, math.floor(total / M.PERDEFECT * M.CONC * rng.range(0.7, 1.3) + 0.5)))
-  for _, f in ipairs({ 0.97, 0.8, 0.65 }) do
+  for _, f in ipairs({ 0.97, 0.8, 0.65, 0.45, 0.25, 0 }) do
     gather(f * M.WASH)
     if #cands >= 4 * want then break end
   end
@@ -249,7 +258,7 @@ function M.pepper(L, cam, seed, g, base, fade, deep)
   for _, k in ipairs(kinds) do w[k] = defects.WEIGHTS[k] end
   local placed, at = {}, {}
   local function inside(sx, sy)
-    return sx > 0.5 and sx < g.pw - 0.5 and sy > 0.5 and sy < g.ph - 0.5
+    return sx > rim and sx < g.pw - rim and sy > rim and sy < g.ph - rim
       and (not g.spine or math.abs(sx - g.spine) > 0.4)
   end
   for _ = 1, want do
@@ -356,7 +365,8 @@ local function crystal(o)
   end
   -- the camera, turned toward the text a little differently on each page (or spread)
   local at = { rng.range(0, lattice.A), rng.range(0, lattice.A), rng.range(0, lattice.A) }
-  local cam = camera.new({ at = at, x = o.cx, y = o.cy, scale = M.SCALE, dist = M.DIST,
+  local scale = M.SCALE * M.SIZE                         -- cm per Å
+  local cam = camera.new({ at = at, x = o.cx, y = o.cy, scale = scale, dist = M.DIST,
     yaw = o.yawsign * (14 + rng.sym(5)), pitch = 11 + rng.sym(4) })
   -- the slab: |s| <= T/2 across the (1-10) planes through `at`
   -- every site has i - j even; the planes are i - j = m0, m0 + 2, ..., m0 + 2 (PLANES - 1),
@@ -379,7 +389,7 @@ local function crystal(o)
     for _, py in ipairs({ by0, by1 }) do
       for _, d in ipairs({ -1.5 * T, 1.5 * T }) do
         for c = 1, 3 do
-          local v = at[c] + cam.right[c] * (px - o.cx) / M.SCALE + cam.up[c] * (py - o.cy) / M.SCALE + cam.fwd[c] * d
+          local v = at[c] + cam.right[c] * (px - o.cx) / scale + cam.up[c] * (py - o.cy) / scale + cam.fwd[c] * d
           lo[c], hi[c] = math.min(lo[c], v), math.max(hi[c], v)
         end
       end
@@ -467,6 +477,7 @@ local function single(page, boxnum)
   local tb, islands = M.textbottom(boxnum, g)
   tb, islands = tb or g.ybot, islands or {}
   local R = regions(g, left, tb, islands, rng)
+  local pad = 0.4 * M.SIZE                             -- atoms a little past the paper's edge
   local tops = {}
   if R.spill then tops[1] = jagged(R.text, ink.rng(seed * 104729 + 29)) end
   local stats = crystal({
@@ -474,7 +485,7 @@ local function single(page, boxnum)
     tops = tops,
     cx = left and (g.textleft - M.GAP) / 2 or (g.textright + M.GAP + g.pw) / 2, cy = g.ph / 2,
     yawsign = left and 1 or -1,
-    box = { left and -0.4 or R.reach - 0.4, left and R.reach + 0.4 or g.pw + 0.4, -0.4, g.ph + 0.4 },
+    box = { left and -pad or R.reach - pad, left and R.reach + pad or g.pw + pad, -pad, g.ph + pad },
     pg = g,
   })
   report(page, tb, R.spill, islands, stats)
@@ -568,14 +579,15 @@ local function spread(page, boxnum)
   add(Rr, g.pw, 31)
   local rng = ink.rng(seed * 104729 + 11)
   local ox = isleft and 0 or g.pw
+  local pad = 0.4 * M.SIZE
   local stats = crystal({
     seed = seed, E = E, rng = rng, tops = tops,
     cx = g.pw, cy = g.ph / 2,                          -- the camera looks at the spine
     yawsign = (sp % 2 == 0) and 1 or -1,               -- turned one way or the other, by spread
-    box = { Rl.reach - 0.4, Rr.reach + 0.4, -0.4, g.ph + 0.4 },
+    box = { Rl.reach - pad, Rr.reach + pad, -pad, g.ph + pad },
     pg = { pw = 2 * g.pw, ph = g.ph, spine = g.pw, pages = 2 },
     ox = ox,
-    window = { ox - 1.8, ox + g.pw + 1.8 },
+    window = { ox - 1.8 * M.SIZE, ox + g.pw + 1.8 * M.SIZE },
   })
   local spill = Rr.spill
   if isleft then spill = Rl.spill end

@@ -17,6 +17,7 @@
 %%   depth=4           atomic planes in the slab (at least 2)
 %%   fade=1            strength of the wash toward the text: 0 none, larger wider
 %%   roughness=1       roughness of the ragged edge: 0 a smooth curve
+%%   scale=1           size of the balls and sticks on the page, times the default
 %%   concentration=1   defect concentration, times the default (0: no defects)
 %%   centres={Cs,T,G,C,I,HCCH}  which centres to draw (also: all, none); centers= too;
 %%                     HCCH is a T centre with an H on each carbon
@@ -35,6 +36,7 @@
   depth.code         = \silicium@opt{depth}{#1},
   fade.code          = \silicium@opt{fade}{#1},
   roughness.code     = \silicium@opt{roughness}{#1},
+  scale.code         = \silicium@opt{scale}{#1},
   concentration.code = \silicium@opt{concentration}{#1},
   centres.code       = \silicium@opt{centres}{#1},
   centers.code       = \silicium@opt{centres}{#1},
